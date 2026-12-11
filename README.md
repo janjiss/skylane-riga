@@ -17,3 +17,15 @@ Controls: W thrust · S brake · A/D steer · Space/Shift climb · E boost · Q 
 - People: MakeHuman / MPFB assets (CC0).
 - Surface textures: [ambientCG](https://ambientcg.com) (CC0) — see `textures/README.md`.
 - Engine: [three.js](https://threejs.org) (MIT).
+
+## Presentation layer
+
+`index.html` loads the published game and then `presentation/main.js`. The latter
+extends Three.js materials, the title camera and the HUD. The campaign, driving
+simulation, save system and mission definitions remain in the original build.
+
+When replacing the static build, retain the two presentation tags and update
+the hashed imports and named exports in `presentation/engine.js`. Check the
+shader hooks against the new build. Serve the repository root over HTTP and
+open `/?missions` for the game's isolated test runs. Check a delivery, a landing,
+a race and a jammed GPS on both desktop and landscape touch layouts.

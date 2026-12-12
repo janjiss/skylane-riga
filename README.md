@@ -10,7 +10,9 @@ not sync across browsers or devices.
 
 This repository holds only the built game (static files for GitHub Pages).
 
-Controls: W thrust · S brake · A/D steer · Space/Shift climb · E boost · Q drift · C camera · R reset (gamepad supported).
+Keyboard controls · W or A thrust · S or Z brake · ←/→ steer · ↑/↓ or Space/Shift climb and descend · E boost · Q drift · F throw · C camera · R reset.
+
+On touchscreens, hold THRUST to accelerate, release to coast and hold BRAKE to slow down or reverse. Steer and change altitude with your left thumb. Gamepads are also supported.
 
 ## Credits
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database Licence (ODbL).

@@ -1,3 +1,4 @@
+import { deliveryWindows } from './windows.js'
 import { BoxGeometry, Mesh, RingGeometry, mergeGeometries, paintTexture } from './engine.js'
 
 // One reusable print per cargo type. The original emissive tint still
@@ -62,9 +63,11 @@ export function prepareObjects(game) {
     [-0.29, 0.29].map((x) => new BoxGeometry(0.09, 0.83, 0.83).translate(x, 0, 0)),
   )
   const fit = new WeakSet()
+  const windows = deliveryWindows(game)
   // Objects enter and leave the scene as missions change. Reuse geometry
   // and the live marker materials to inherit fading, colours and visibility.
   return () => {
+    windows()
     const cargo = game.playerModel?.crate
     if (cargo && !fit.has(cargo)) {
       cargo.material.map = crate

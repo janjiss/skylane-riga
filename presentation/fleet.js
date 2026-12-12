@@ -37,18 +37,28 @@ function finish(material, glass, worn) {
         float line = R.y + .09*R.x + .028*sin(R.x*8. + R.z*3.);
         float ribbon = 1. - smoothstep(.016,.09,abs(line-.35));
         float sodium = 1. - smoothstep(.012,.065,abs(line+.075));
-        float street = R.x*8. + R.z*5. + dot((cameraPosition - vViewPosition * mat3(viewMatrix)).xz,vec2(.024,.017));
+        vec3 world = cameraPosition - vViewPosition * mat3(viewMatrix);
+        float street = R.x*8. + R.z*5. + dot(world.xz,vec2(.024,.017));
         float pane = .36 + .64*smoothstep(.04,.13,abs(fract(street)-.5));
         vec3 skyline = vec3(.06,.45,.79) * (ribbon*.37 + edge*.49);
         skyline += vec3(1.,.28,.085) * sodium * pane * .30;
         skyline += vec3(.23,.46,.74) * smoothstep(.03,.94,R.y) * .19;
+        // A broad travelling reflection, broken by the ribs of the market roof.
+        vec2 roof = (world.xz + R.xz * 6.) * mat2(.991,-.133,.133,.991);
+        float canopy = 1.-smoothstep(42.,65.,abs(roof.y-545.));
+        canopy *= 1.-smoothstep(180.,220.,abs(roof.x-650.));
+        canopy *= 1.-smoothstep(226.,250.,world.y);
+        float ribs = 1.-smoothstep(.025,.16,abs(fract(roof.x*.08)-.5));
+        float sky = smoothstep(.1,.8,R.y);
+        skyline += vec3(.91,.59,.31)*canopy*ribs*(.21+.42*sky);
+        skyline += vec3(.17,.26,.45)*(1.-canopy)*sky*smoothstep(.15,.83,cos(street*.7));
         vec3 P = vPanel;
         ${
           glass
             ? `
-          float slat = smoothstep(.94,.99,cos(P.y*125.)) * (1.-smoothstep(.004,.015,fwidth(P.y)));
-          outgoingLight = outgoingLight*.32 + vec3(.004,.012,.024) + skyline*.39;
-          outgoingLight += vec3(.11,.18,.21)*slat*.3;
+          float border = 1.-smoothstep(.68,.76,P.y);
+          outgoingLight = outgoingLight*.18 + vec3(.003,.012,.021) + skyline*(.21+.34*edge);
+          outgoingLight *= 1.-.7*border;
         `
             : `
           float side = smoothstep(.75,.94,abs(P.x));
@@ -61,7 +71,7 @@ function finish(material, glass, worn) {
           outgoingLight = outgoingLight*.66 + diffuseColor.rgb * (key+flash*.42);
           outgoingLight *= 1. - vent*.78;
           outgoingLight = mix(outgoingLight,vec3(.92,.68,.38),stripe*.87);
-          outgoingLight += skyline * ${worn ? '.28' : '.63'};
+          outgoingLight += skyline * ${worn ? '.39' : '.63'};
           outgoingLight += vec3(.055,.085,.12) * edge;
           outgoingLight += vec3(.04,.19,.3) * side * pow(max(0.,cos(P.z*1.25+uCityTime*1.3)),8.);
         `
@@ -225,6 +235,25 @@ export function detailCar(car, meta) {
   car.paint.roughness = worn ? 0.59 : 0.265
   car.paint.clearcoat = worn ? 0.36 : 1
   car.paint.clearcoatRoughness = worn ? 0.28 : 0.12
+  // Keep the lens bright at a distance but allow the bumper and the
+  // central grille to remain visible up close.
+  shade(car.headMat, 'split-daylights', (shader) => {
+    shader.vertexShader =
+      'varying float vLens;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n vLens = abs(position.x);',
+      )
+    shader.fragmentShader =
+      'varying float vLens;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `float lamp = smoothstep(.45,.49,vLens);
+       float seam = smoothstep(.009,.025,abs(vLens-.65));
+       outgoingLight *= mix(vec3(.061,.098,.12),vec3(.48,.43,.33)*(.33+.67*seam),lamp);
+       #include <opaque_fragment>`,
+      )
+  })
   finish(car.paint, false, worn)
   finish(car.glass, true, false)
   const { frame, lights, plate, height, rear } = kit(car.bodyType, meta)

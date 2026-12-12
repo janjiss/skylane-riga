@@ -1,3 +1,6 @@
+import { backups } from './saves.js'
+import { missionRetries } from './retry.js'
+import { river } from './river.js'
 import { Vehicle, Vector3 } from './engine.js'
 import { lightBuildings, lightCrowd, nightLighting, trafficLights, footShadows } from './city.js'
 import { detailCar } from './fleet.js'
@@ -59,10 +62,13 @@ function install(game) {
 
   // Set up the scene once the streaming world is built, before shader warmup.
   const menuCamera = game.menuCamera
-  let show, objects, crowd, cast
+  let show, objects, crowd, cast, water
   game.menuCamera = function (dt) {
     if (!show) {
       show = showroom(this)
+      missionRetries(this)
+      backups(this)
+      water = river(this)
       objects = prepareObjects(this)
       lightBuildings(this.world)
       dressMarket(this.world)
@@ -88,6 +94,7 @@ function install(game) {
     }
     if (crowd) cast(crowd)
     show?.(dt ?? 0)
+    water?.()
     if (this.state === 'playing') objects?.()
     return render.call(this, dt)
   }

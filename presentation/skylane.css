@@ -463,3 +463,111 @@ body.touch .dock-cue b { font-size:10px; }
 @media (max-height:520px) {
   .dock-cue b { display:none; }
 }
+
+/* Keep the countdown above the gates, with the grid and exit visible. */
+#hud.mode-race .hud-count {
+  top: 24%;
+  font-size: clamp(32px, 8vh, 85px);
+  text-shadow: 0 3px 6px #010613, 0 0 18px #011321;
+}
+#hud.mode-race .hud-center { top: 12%; }
+#hud.mode-race:is(.on-grid,:has(.hud-count.show)) .hud-guide { visibility: hidden; }
+#hud.mode-race:is(.on-grid,:has(.hud-count.show)) .hud-center .big { font-size: clamp(16px,3.8vh,36px); }
+#hud.mode-race:is(.on-grid,:has(.hud-count.show)) .hud-center .small { font-size: clamp(11px,2vh,18px); }
+
+.screen-restore p { white-space: pre-line; line-height: 1.65; }
+.screen-restore [data-act="replace"] b { color: var(--gold); }
+.screen-backups .panel, .screen-restore .panel, .screen-retry .panel { width:min(92vw,480px); }
+.screen-backups .story-lead, .screen-restore .story-lead, .screen-retry .story-lead { margin:1em 0; }
+
+body.touch .tc-throw { opacity:.48; }
+body.touch.aiming .tc-throw,body.touch .tc-throw.on {
+  opacity:1;
+  background:#4d3512e6;
+  border-color:var(--gold);
+}
+body.touch .tc-thrust { border-color:#65f8ed91; }
+body.touch .tc-pad span { opacity:.76; }
+body.touch .tc-drift:not(.on) { opacity:.74; }
+body.touch:has(.hud-call.show) .hud-place { visibility:hidden; }
+
+/* Leave the handset's lower left quadrant free for the floating stick. */
+@media (max-height: 580px) {
+  body.touch { --map-h:clamp(57px,19vh,105px); }
+  body.touch .bb-map canvas { width:calc(var(--map-h) * 1.44); height:var(--map-h); }
+  body.touch .bb-map .nav-strip { padding:3px; font-size:8px; gap:3px; }
+  body.touch .bb-map .nav-strip b { font-size:9px; }
+  body.touch .bb-map .nav-strip small { font-size:8px; }
+  body.touch .hud-call {
+    width:min(38vw,340px);
+    top:calc(var(--map-h) + 35px + env(safe-area-inset-top));
+    padding:5px 8px;
+  }
+  body.touch .hud-call img, body.touch .mission-panel .mission-head img { display:none; }
+  body.touch .hud-call p,body.touch .hud-call b { display:inline; font-size:clamp(11px,3.1vh,14px); }
+  body.touch .hud-call b { margin-right:6px; color:var(--ice); }
+  body.touch .hud-call div { line-height:1.12; }
+  body.touch .mission-eyebrow { margin-bottom:3px; }
+  body.touch .mission-panel .mission-head h2 { font-size:13px; }
+  body.touch .mission-lines:has(.order.routed) .order:not(.routed),
+  body.touch .mission-lines:has(.order.routed) .order b { display:none; }
+  body.touch .mission-lines .order { font-size:12px; }
+  body.touch .mission-panel:has(.order) .mission-timer { margin:3px 0; }
+  body.touch .hud-center { top:29%; width:37vw; }
+  body.touch #hud.mode-race .hud-count { top:27%; }
+  body.touch #hud.mode-race .hud-center { top:18%; }
+  body.touch #hud.mode-race:is(.on-grid,:has(.hud-count.show)) .hud-center .small { display:none; }
+  body.touch .menu .items { gap:3px; }
+  body.touch .menu .foot { margin-top:1vh; }
+  body.touch .menu .tagline { margin:1vh 0; }
+  .screen-backups .panel,.screen-retry .panel,.screen-restore .panel { padding:3vh 3vw; }
+  :is(.screen-backups,.screen-retry,.screen-restore) .panel :is(h2,b) { font-size:clamp(13px,4vh,20px); }
+  :is(.screen-backups,.screen-retry,.screen-restore) .panel .items button { padding:1.3vh 2vw; min-height:40px; }
+  :is(.screen-backups,.screen-retry,.screen-restore) .story-lead { margin:2vh 0; }
+}
+@media (max-width:760px) and (max-height:500px) {
+  body.touch .menu .items { width:100%; }
+  body.touch .bb-map .nav-strip small { display:none; }
+  body.touch .tc-stick { left:calc(87px + env(safe-area-inset-left)); top:calc(100% - 81px - env(safe-area-inset-bottom)); }
+  body.touch .tc-ring { scale:.84; }
+  body.touch .hud-guide { top:44px; width:31px; margin-left:-15.5px; }
+  body.touch #hud.mode-race .hud-center { top:20%; }
+  body.touch #hud.mode-race .hud-count { top:29%; }
+  body.touch .tc-throw {
+    width:118px; height:40px; right:calc(14px + env(safe-area-inset-right));
+    bottom:calc(189px + env(safe-area-inset-bottom));
+  }
+  body.touch .hud-call { width:39vw; }
+  body.touch .mission-panel:has(.order.routed) .mission-eyebrow { display:none; }
+  body.touch .hud-call b,body.touch .hud-call p { font-size:11px; }
+}
+@media (max-height:580px) {
+  body.touch #hud.mode-world:has(.hud-call.show) .hud-center {
+    left:52%;
+    width:24vw;
+    text-wrap:balance;
+  }
+  body.touch #hud.mode-world:has(.hud-call.show) .hud-center .small { line-height:1.04; }
+
+}
+#hud.mode-race .hud-count.show {
+  opacity:1;
+  transform:translate(-50%,-50%);
+  animation:none;
+  -webkit-text-stroke:0;
+}
+
+#hud.mode-race.on-grid .hud-tags { visibility:hidden; }
+@media (max-height:360px) {
+  body.touch .hud-call div { line-height:1; }
+  body.touch .hud-call { padding:4px 6px; }
+  body.touch .hud-call b { font-size:10px; }
+  body.touch .hud-aim span { font-size:9px; }
+  body.touch .mission-panel:has(.order.routed) .mission-head { display:none; }
+}
+
+body.touch .screen-retry [data-act="retry-mission"] small {
+  display:block;
+  font:600 12px var(--text);
+  letter-spacing:0;
+}

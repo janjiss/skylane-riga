@@ -42,17 +42,19 @@ export class BrowserSave {
     return cached?.version === 2 ? cached : null
   }
 
-  write(save) {
+  write(save, { requireStorage = false } = {}) {
     const json = JSON.stringify(save)
     try {
       this.storage.setItem(saveKey, json)
       this.available = true
       this.unsaved = null
+      return true
     } catch {
       // Keep playing if storage is blocked or full. Show the limitation in
       // the menus and retry the write at the next normal save point.
       this.available = false
-      this.unsaved = json
+      if (!requireStorage) this.unsaved = json
+      return false
     }
   }
 }

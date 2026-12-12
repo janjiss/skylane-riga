@@ -1,3 +1,4 @@
+import { fitBoots } from './footwear.js'
 import {
   shade,
   paintTexture,
@@ -61,7 +62,33 @@ export function lightBuildings(world) {
         wc *= wc.r > wc.b ? vec3(1.42,1.06,.78) : vec3(.72,1.18,1.55);
       `,
       )
-      .replace('vNeon * (edge + rim) * 2.4', 'vNeon * (edge + rim) * 4.2')
+      .replace(
+        'if (fromTop < 1.0) row = 3.0;',
+        `// Change the bay spacing and cornice cadence from tower to tower.
+        if (style == 12 && topY - baseY > 50.) {
+          float variant = h21(vec2(seed,13.4));
+          float repeat = variant > .66 ? 6. : variant > .33 ? 3. : 5.;
+          row = mod(ci.x+floor(seed), repeat) < 1. || mod(ci.y,repeat+2.) < 1.
+            ? 2. : mod(ci.x+floor(ci.y/3.)+floor(seed),3.) > 1.5 ? 1. : 0.;
+          if (variant < .3 && mod(floor(fromTop), 9.) == 1.) row = 3.;
+        }
+        if (fromTop < 1.0) row = 3.0;`,
+      )
+      .replace('vNeon * (edge + rim) * 2.4', 'vNeon * (edge + rim) * 2.95')
+      .replace(
+        'col += skyColor(reflect(V, n)) * wet * 0.35;',
+        `
+        col += skyColor(reflect(V, n)) * wet * .45;
+        vec2 inset = (.5 - abs(vLocal.xz)) * vSize.xz;
+        float kerb = min(inset.x,inset.y);
+        col *= .67 + .33*smoothstep(.4,2.,kerb);
+        col += vec3(.084,.094,.1)*(1.-smoothstep(.34,.52,kerb));
+        vec2 bay = abs(fract((lp.xz + seed)/vec2(12.,18.))-.5);
+        float grille = (1.-smoothstep(.22,.24,bay.x))*(1.-smoothstep(.13,.14,bay.y));
+        grille *= smoothstep(3.,6.,kerb)*step(.64,fract(seed*.32));
+        col = mix(col, vec3(.017,.026,.037)+vec3(.062)*step(.1,cos(lp.y*11.)),grille);
+      `,
+      )
       .replace(
         'vec3 top = cloudTopH(skylineHere());',
         `
@@ -74,6 +101,7 @@ export function lightBuildings(world) {
 // The same skinned meshes and mocap clips carry cloth patterns in rest
 // coordinates. No extra skeletons, texture fetches or per-person draw calls.
 export function lightCrowd(crowd) {
+  crowd.near.forEach(fitBoots)
   for (const { material } of crowd.meshes) {
     if (!material.uniforms.uZoneMean) continue
     material.vertexShader =
@@ -82,6 +110,9 @@ export function lightCrowd(crowd) {
         'vec3 col = aCol.rgb;',
         `
         vec3 col = aCol.rgb;
+        // Give the shoe sole clearance above tiled decks. Keep seated hips
+        // at the original height while lifting the feet below the knees.
+        p.y += .028 * (c0 == 6 || c0 == 7 ? 1.-smoothstep(.13,.44,p.y) : 1.);
         vWardrobe = vec4(position.xy, float(zone), hash(seed * 1.73));
       `,
       )
@@ -109,6 +140,11 @@ export function lightCrowd(crowd) {
           if (vWardrobe.w < .28) col += vec3(.025,.22,.24)*trim*close;
           else if (vWardrobe.w < .52) col *= 1. + close*.22*cos(uv.x*143.);
           else if (vWardrobe.w < .77) col *= mix(vec3(.5,.8,1.),vec3(1.25,1.08,.96),smoothstep(1.15,1.17,uv.y));
+        }
+        if (zone == 3.) {
+          vec3 leather = vWardrobe.w < .32 ? vec3(1.,.51,.27) :
+            vWardrobe.w < .64 ? vec3(.38,.47,.66) : vec3(.6,.81,1.);
+          col *= mix(vec3(1.46),leather,smoothstep(.021,.036,vWardrobe.y));
         }
         float gloss = zone == 4. ? .12 : skin * .065;
         col += gloss * pow(max(0.,dot(n,normalize(V+vec3(-.5,.75,.35)))),18.);
@@ -174,7 +210,7 @@ export function footShadows(game) {
       if (crowd.slotNear[id] < 0) continue
       game.pedestrians.positionOf(crowd.items[id], game.time, position)
       const { x, y, z } = position
-      base.position.set(x + crowd.data.aReact[id * 4], y + 0.035, z + crowd.data.aReact[id * 4 + 1])
+      base.position.set(x + crowd.data.aReact[id * 4], y + 0.046, z + crowd.data.aReact[id * 4 + 1])
       const range = base.position.distanceTo(game.camera.position)
       if (range > 36) continue
       base.scale.setScalar(Math.min(1, (36 - range) / 9) * crowd.data.aAnim[id * 4 + 3])

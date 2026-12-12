@@ -142,6 +142,8 @@ export function flightDisplay(game) {
     update.call(this, dt, state)
     const world = state.world
     dock(world ?? {})
+    document.body.classList.toggle('aiming', !!world?.aim?.locked)
+    this.el.classList.toggle('on-grid', state.race?.state === 'countdown')
     if (state.race) spaceCallsigns(this.tags)
     const title = world?.objective?.main?.title
     if (title !== lastTitle) {

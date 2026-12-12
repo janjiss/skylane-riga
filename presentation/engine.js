@@ -1,11 +1,13 @@
 import { f as CanvasTexture } from '../assets/BufferGeometryUtils-C8Gqbh0H.js'
 // Named imports for the Three.js build shipped with this static release.
 export {
+  u as BufferGeometry,
   c as BoxGeometry,
   l as BufferAttribute,
   g as Color,
   S as CylinderGeometry,
   X as InstancedMesh,
+  Vn as ShaderMaterial,
   Mt as Object3D,
   xt as Mesh,
   St as MeshBasicMaterial,
@@ -16,7 +18,14 @@ export {
   hr as Vector3,
   t as mergeGeometries,
 } from '../assets/BufferGeometryUtils-C8Gqbh0H.js'
-export { i as Vehicle, n as clock } from '../assets/index-ClSK3JKk.js'
+export {
+  i as Vehicle,
+  n as clock,
+  waterDistance,
+  normalizeStory,
+  localStory,
+  stepNames,
+} from '../assets/index-ClSK3JKk.js'
 
 // Keep the game's skyline/fog uniforms and any per-instance material setup.
 export function shade(material, key, customize) {
